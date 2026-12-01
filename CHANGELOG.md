@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `/minfooter status` shows which model answered the last response when the provider reports a model different from the one you selected.
 
+### Fixed
+
+- Declare and test support for Pi 1.7.0 (peer range now `>=1.0.3 <1.8.0`).
+
 ## [0.16.2] - 2026-11-20
 
 ### Added
