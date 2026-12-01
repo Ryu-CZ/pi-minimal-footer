@@ -115,7 +115,10 @@ Parsing and lifecycle behavior have automated coverage. Authenticated provider e
 
 Not implemented. Keep the normal footer to one line; prefer on-demand details or temporary status over new permanent fields.
 
-- **Temporary rate-limit status.** Pi 1.6.1 exposes HTTP errors and retries for more providers through `after_provider_response`. A `429` with a usable `Retry-After` can explain a pause. Show a countdown only if Pi is actually waiting to retry; clear the status when that wait ends. A rate limit is not proof that a subscription quota is exhausted.
+- **Temporary rate-limit status.** Pi has an `after_provider_response` event. Since Pi 1.6.1 it fires for error responses (like 429) and for every retry, not only for successful replies. This works for OpenAI, Azure OpenAI, Anthropic and Google, and already worked for some other providers. How much you get depends on the provider. The event gives us the HTTP status and the `Retry-After` value. With that, the footer could show a short message like "rate limited, retry in 20s" while Pi is waiting. Rules:
+  - Only show it while Pi is really waiting to retry. Remove it when the wait ends.
+  - Show it as a temporary status, not as a new permanent field.
+  - A rate limit does not mean the subscription quota is used up. Do not mix the two.
 - **Reported vs. estimated cost.** Pi can mark a cost as provider-reported with `Usage.cost.totalFromProvider`. Keep the `~` on the session total unless every included cost is provider-reported. This does not require a billing request.
 
 ### Next provider candidate: OpenRouter key budget
