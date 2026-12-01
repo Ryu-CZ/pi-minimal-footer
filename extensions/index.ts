@@ -20,6 +20,7 @@ import { buildLine, type LineParts } from "./lib/footer-layout.js";
 import { GitStatus } from "./lib/git-status.js";
 import { sessionCost } from "./lib/session-cost.js";
 import { CompactEditorController } from "./lib/compact-editor.js";
+import { createRateLimitStatus } from "./lib/rate-limit-status.js";
 
 // ── Formatting helpers ────────────────────────────────────────────────
 
@@ -55,6 +56,8 @@ interface FooterState {
   contextColor: "dim" | "warning" | "error";
   cost?: string | null;
 }
+
+const RATE_LIMIT_STATUS_KEY = "minfooter-rate-limit";
 
 /** Pi ships one theme color per thinking level. */
 const THINKING_COLORS = {
@@ -145,6 +148,7 @@ export default function (pi: ExtensionAPI) {
   const git = new GitStatus(state.cwd);
   let requestRender: (() => void) | null = null;
   let disposeFooter: (() => void) | null = null;
+  const rateLimitStatus = createRateLimitStatus((text) => currentCtx?.ui.setStatus(RATE_LIMIT_STATUS_KEY, text));
   const usageLimits = new UsageLimits(() => requestRender?.());
   const compactEditor = new CompactEditorController();
   // Footer replacement must retain the editor to avoid resetting draft editing state.
@@ -336,6 +340,8 @@ export default function (pi: ExtensionAPI) {
 
   pi.on("after_provider_response", (event, ctx) => {
     if (ctx.model) usageLimits.headers(ctx.model.provider, event.headers);
+    if (event.status === 429) rateLimitStatus.limited(event.headers);
+    else if (event.status < 400) rateLimitStatus.clear();
   });
 
   pi.on("provider_stream_event", (event) => {
@@ -347,6 +353,7 @@ export default function (pi: ExtensionAPI) {
   });
 
   pi.on("agent_settled", async (_event, ctx) => {
+    rateLimitStatus.clear();
     refresh(ctx);
   });
 
@@ -359,6 +366,7 @@ export default function (pi: ExtensionAPI) {
   });
 
   pi.on("session_shutdown", async () => {
+    rateLimitStatus.clear();
     compactEnabledOverride = undefined;
     usageEnabledOverride = undefined;
     costEnabledOverride = undefined;

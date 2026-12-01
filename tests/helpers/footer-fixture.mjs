@@ -30,7 +30,10 @@ function makeContext({ cwd = join(agentDir, 'project'), mode = 'tui', hasUI = mo
   let editorText = '';
   let expandedText;
   let editorSwaps = 0;
+  const statuses = new Map();
   const ui = {
+    setStatus(key, text) { if (text === undefined) statuses.delete(key); else statuses.set(key, text); },
+    get statuses() { return statuses; },
     getEditorComponent: () => editorFactory,
     setEditorComponent(next) { editorFactory = next; editorSwaps++; expandedText = undefined; },
     getEditorText: () => expandedText ?? editorText,
