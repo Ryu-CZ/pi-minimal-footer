@@ -148,6 +148,8 @@ Ordinary OpenAI API keys (`sk-…`) cannot query ChatGPT subscription usage.
 
 Provided by other extensions; hidden with `showStatuses: false`. Narrow terminals may shorten or omit them.
 
+The footer adds one status of its own: `rate limited · retry in 20s`. It appears when a provider answers 429 and goes away when the wait ends or the next request succeeds. The countdown is an estimate from the `retry-after` header, and a rate limit does not mean your quota is used up.
+
 Only one footer extension can be active. For plugin integration, see [VISION.md](https://github.com/Ryu-CZ/pi-minimal-footer/blob/main/VISION.md#plugin-integration).
 
 ## Integrations

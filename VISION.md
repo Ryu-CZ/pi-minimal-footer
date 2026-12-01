@@ -111,14 +111,20 @@ Reuse Pi's selected-provider credentials. Copilot uses the saved OAuth GitHub lo
 
 Parsing and lifecycle behavior have automated coverage. Authenticated provider endpoints have **not** been tested live. OpenCode Go's bearer-token response format and Copilot's public endpoint/enterprise compatibility remain unverified.
 
-## Potential ideas: model, retry, and provider data
+## Rate-limit status
+
+When a provider answers 429, Pi waits and retries. The footer sets a temporary extension status (`minfooter-rate-limit`) so the pause is explained: `rate limited · retry in 20s`.
+
+- The number comes from `retry-after` (seconds or a date) and is capped at one hour. Without a usable value the status is just `rate limited`.
+- It is an estimate. Pi does not tell extensions when it will really retry.
+- It clears when the countdown ends, on the next successful response, when Pi settles, and on shutdown.
+- It is a normal status, so `showStatuses: false` hides it and narrow terminals may shorten it.
+- A rate limit is not an empty quota. The usage bar is not changed by it.
+
+## Potential ideas: cost and provider data
 
 Not implemented. Keep the normal footer to one line; prefer on-demand details or temporary status over new permanent fields.
 
-- **Temporary rate-limit status.** Pi has an `after_provider_response` event. Since Pi 1.6.1 it fires for error responses (like 429) and for every retry, not only for successful replies. This works for OpenAI, Azure OpenAI, Anthropic and Google, and already worked for some other providers. How much you get depends on the provider. The event gives us the HTTP status and the `Retry-After` value. With that, the footer could show a short message like "rate limited, retry in 20s" while Pi is waiting. Rules:
-  - Only show it while Pi is really waiting to retry. Remove it when the wait ends.
-  - Show it as a temporary status, not as a new permanent field.
-  - A rate limit does not mean the subscription quota is used up. Do not mix the two.
 - **Reported vs. estimated cost.** Pi can mark a cost as provider-reported with `Usage.cost.totalFromProvider`. Keep the `~` on the session total unless every included cost is provider-reported. This does not require a billing request.
 
 ### Next provider candidate: OpenRouter key budget
@@ -288,6 +294,7 @@ pi.events.emit("pi-minimal-footer:set-cost-enabled", { enabled: null });  // res
 - `extensions/lib/footer-layout.ts`: width allocation and truncation of supplied segments, independent of Pi lifecycle and theme selection.
 - `extensions/lib/git-status.ts`: Git divergence state, stale-result protection, highlight pulses, local polling, and optional fetch/cancellation. The active renderer starts/stops this lifecycle; superseded renderer disposal cannot stop its replacement.
 - `extensions/lib/usage-limits.ts`: usage refresh, cache, cancellation, and bar/reset rendering.
+- `extensions/lib/rate-limit-status.ts`: reads `retry-after` and runs the countdown for the temporary rate-limit status.
 - `extensions/lib/usage-providers.ts`: authentication, endpoint selection, and named private provider parsers. `parseUsageWindows` gates supported endpoints, dispatches parsing with an explicit snapshot, and centrally distinguishes valid windows, absence, and malformed responses.
 - `tests/min-footer.test.mjs`: settings, session lifecycle, and context-format integration coverage.
 - `tests/compact.test.mjs`: compact borders, terminal widths, autocomplete preservation, editor ownership, and collapsed-paste contents across swaps.
