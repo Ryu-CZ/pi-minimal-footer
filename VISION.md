@@ -117,7 +117,7 @@ When a provider answers 429, Pi waits and retries. The footer sets a temporary e
 
 - The number comes from `retry-after` (seconds or a date) and is capped at one hour. Without a usable value the status is just `rate limited`.
 - It is an estimate. Pi does not tell extensions when it will really retry.
-- It clears when the countdown ends, on the next successful response, when Pi settles, and on shutdown.
+- It clears when the countdown ends, on any later response that is not a 429, when Pi settles, and on shutdown.
 - It is a normal status, so `showStatuses: false` hides it and narrow terminals may shorten it.
 - A rate limit is not an empty quota. The usage bar is not changed by it.
 

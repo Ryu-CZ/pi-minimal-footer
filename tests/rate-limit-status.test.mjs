@@ -86,9 +86,9 @@ test('session shutdown clears the status and stops the timer', async (t) => {
   assert.equal(ui.statuses.has(KEY), false);
 });
 
-test('events without a status or with other errors set nothing', async (t) => {
-  const { respond, ui } = await setup(t);
-  await respond(undefined, { 'retry-after': '20' });
-  await respond(500, { 'retry-after': '20' });
-  assert.equal(ui.statuses.has(KEY), false);
+test('any later non-429 response clears the status', async (t) => {
+  const { respond, status } = await setup(t);
+  await respond(429, { 'retry-after': '20' });
+  await respond(500);
+  assert.equal(status(), undefined);
 });

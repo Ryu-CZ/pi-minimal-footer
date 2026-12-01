@@ -340,8 +340,8 @@ export default function (pi: ExtensionAPI) {
 
   pi.on("after_provider_response", (event, ctx) => {
     if (ctx.model) usageLimits.headers(ctx.model.provider, event.headers);
-    if (event.status === 429) rateLimitStatus.limited(event.headers);
-    else if (event.status < 400) rateLimitStatus.clear();
+    if (event.status === 429) rateLimitStatus.start(event.headers);
+    else rateLimitStatus.clear();
   });
 
   pi.on("provider_stream_event", (event) => {

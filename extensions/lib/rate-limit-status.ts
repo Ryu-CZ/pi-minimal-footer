@@ -6,7 +6,7 @@ type SetStatus = (text: string | undefined) => void;
 /** Seconds from a `retry-after` header (delay or HTTP date), or undefined when unusable. */
 export function parseRetryAfterSeconds(headers: Record<string, string>, now = Date.now()): number | undefined {
   const name = Object.keys(headers).find((key) => key.toLowerCase() === "retry-after");
-  const value = (name === undefined ? "" : headers[name] ?? "").trim();
+  const value = name ? (headers[name] ?? "").trim() : "";
   const seconds = /^\d+$/.test(value) ? Number(value) : Math.ceil((Date.parse(value) - now) / 1000);
   return seconds >= 1 ? Math.min(seconds, MAX_SECONDS) : undefined;
 }
@@ -20,27 +20,26 @@ export function createRateLimitStatus(setStatus: SetStatus) {
     shown = text !== undefined;
     setStatus(text);
   };
-  const stopTimer = () => {
+
+  const clear = () => {
     clearInterval(timer);
     timer = undefined;
+    if (shown) show(undefined);
   };
 
-  return {
-    limited(headers: Record<string, string>): void {
-      stopTimer();
-      let remaining = parseRetryAfterSeconds(headers);
-      if (remaining === undefined) return show("rate limited");
+  const start = (headers: Record<string, string>) => {
+    clearInterval(timer);
+    const seconds = parseRetryAfterSeconds(headers);
+    if (seconds === undefined) return show("rate limited");
+    let remaining = seconds;
+    show(`rate limited · retry in ${remaining}s`);
+    timer = setInterval(() => {
+      remaining -= 1;
+      if (remaining <= 0) return clear();
       show(`rate limited · retry in ${remaining}s`);
-      timer = setInterval(() => {
-        remaining = (remaining ?? 0) - 1;
-        if (remaining <= 0) return this.clear();
-        show(`rate limited · retry in ${remaining}s`);
-      }, TICK_MS);
-      timer.unref?.();
-    },
-    clear(): void {
-      stopTimer();
-      if (shown) show(undefined);
-    },
+    }, TICK_MS);
+    timer.unref?.();
   };
+
+  return { start, clear };
 }
