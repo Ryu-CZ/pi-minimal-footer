@@ -11,6 +11,7 @@ interface Settings {
     enabled?: boolean;
     compactEditor?: boolean;
     showGitBranch?: boolean;
+    showGitDirty?: boolean;
     showStatuses?: boolean;
     /** @deprecated Use showStatuses. */
     showSkills?: boolean;
@@ -39,6 +40,7 @@ const DEFAULT_SETTINGS = {
   enabled: true,
   compactEditor: false,
   showGitBranch: true,
+  showGitDirty: false,
   showStatuses: true,
   showPath: true,
   showModel: true,

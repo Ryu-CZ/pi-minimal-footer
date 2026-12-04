@@ -257,6 +257,51 @@ for (const scenario of ['overlapping refresh', 'renderer restart', 'directory ro
   });
 }
 
+test('opt-in Git marker tracks staged, unstaged, and untracked changes separately from divergence', async (t) => {
+  const cwd = await mkdtemp(join(tmpdir(), 'footer-dirty-'));
+  t.after(() => rm(cwd, { recursive: true, force: true }));
+  const git = (...args) => execFileSync('git', ['-C', cwd, ...args], { stdio: 'pipe' });
+  git('init', '-b', 'main');
+  await writeFile(join(cwd, '.gitignore'), 'ignored\n');
+  await writeFile(join(cwd, 'tracked'), 'original\n');
+  git('add', '.');
+  git('-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '-m', 'base');
+  git('branch', 'upstream');
+  git('branch', '--set-upstream-to=upstream');
+  git('-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '--allow-empty', '-m', 'ahead');
+  const { ctx, ui } = makeContext({ cwd });
+  const runtime = await installExtension();
+  t.after(() => emit(runtime, 'session_shutdown', ctx));
+  const marker = /main\* ↑1/;
+  const line = () => ui.component.render(160)[0];
+  const waitFor = async (pattern) => {
+    const deadline = Date.now() + 2000;
+    while (!pattern.test(line()) && Date.now() < deadline) await delay(10);
+    assert.match(line(), pattern);
+  };
+  const refresh = () => emit(runtime, 'agent_settled', ctx);
+  await writeFile(join(cwd, 'new'), 'untracked\n');
+  await start(runtime, ctx);
+  await waitFor(/main ↑1/);
+  await writeFile(join(agentDir, 'settings.json'), JSON.stringify({ minFooter: { showGitDirty: true } }));
+  await runtime.commands.get('minfooter').handler('on', ctx);
+  await waitFor(marker);
+  await rm(join(cwd, 'new'));
+  await writeFile(join(cwd, 'ignored'), 'ignored\n');
+  await refresh();
+  await waitFor(/main ↑1/);
+  await writeFile(join(cwd, 'tracked'), 'modified\n');
+  await refresh();
+  await waitFor(marker);
+  git('restore', 'tracked');
+  await refresh();
+  await waitFor(/main ↑1/);
+  await writeFile(join(cwd, 'staged'), 'staged\n');
+  git('add', 'staged');
+  await refresh();
+  await waitFor(marker);
+});
+
 test('Git changes pulse the whole section for one second, restart on changes, and preserve colors', async (t) => {
   const realSetTimeout = setTimeout;
   const realClearTimeout = clearTimeout;

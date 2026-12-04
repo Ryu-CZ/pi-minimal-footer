@@ -4,12 +4,14 @@ import type { FooterSettings } from "./footer-settings.js";
 
 const execFileAsync = promisify(execFile);
 
-type GitOptions = Pick<FooterSettings, "gitRefreshSeconds" | "gitFetch" | "gitFetchTimeoutSeconds">;
+type GitOptions = Pick<FooterSettings, "gitRefreshSeconds" | "gitFetch" | "gitFetchTimeoutSeconds" | "showGitBranch" | "showGitDirty">;
 
 /** Owns Git divergence state and all background work associated with a live footer. */
 export class GitStatus {
   private cwd: string;
   private syncValue = "";
+  private dirtyValue = false;
+  private checkDirty = false;
   private initialized = false;
   private highlightedValue = false;
   private requestGeneration = 0;
@@ -26,6 +28,7 @@ export class GitStatus {
   }
 
   get sync(): string { return this.syncValue; }
+  get dirty(): boolean { return this.dirtyValue; }
   get highlighted(): boolean { return this.highlightedValue; }
 
   setCwd(cwd: string): void {
@@ -33,6 +36,7 @@ export class GitStatus {
     this.cwd = cwd;
     this.requestGeneration++;
     this.syncValue = "";
+    this.dirtyValue = false;
     this.initialized = false;
     this.clearPulse();
     this.fetchController?.abort();
@@ -42,6 +46,7 @@ export class GitStatus {
   start(options: GitOptions, requestRender: () => void): void {
     this.stop();
     this.active = true;
+    this.checkDirty = options.showGitBranch !== false && options.showGitDirty === true;
     const lifecycle = ++this.lifecycleGeneration;
     this.requestRender = requestRender;
     const pollMs = (options.gitRefreshSeconds ?? 91) * 1000;
@@ -62,6 +67,7 @@ export class GitStatus {
 
   stop(): void {
     this.active = false;
+    this.dirtyValue = false;
     this.lifecycleGeneration++;
     this.requestGeneration++;
     this.requestRender = null;
@@ -79,10 +85,14 @@ export class GitStatus {
     const cwd = this.cwd;
     const lifecycle = this.lifecycleGeneration;
     const request = ++this.requestGeneration;
-    const sync = await this.query(cwd);
+    const [sync, dirty] = await Promise.all([
+      this.query(cwd),
+      this.checkDirty ? this.queryDirty(cwd) : false,
+    ]);
     if (!this.isCurrent(lifecycle) || cwd !== this.cwd || request !== this.requestGeneration) return;
     const changed = this.initialized && this.syncValue !== sync;
     this.syncValue = sync;
+    this.dirtyValue = dirty;
     this.initialized = true;
     if (changed) this.pulse(lifecycle);
   }
@@ -103,6 +113,17 @@ export class GitStatus {
       return `${ahead ? ` ↑${ahead}` : ""}${behind ? ` ↓${behind}` : ""}`;
     } catch {
       return "";
+    }
+  }
+
+  private async queryDirty(cwd: string): Promise<boolean> {
+    try {
+      const { stdout } = await execFileAsync("git", ["--no-optional-locks", "-C", cwd, "status", "--porcelain=v1", "-z", "--untracked-files=normal", "--no-renames"], {
+        timeout: 1000,
+      });
+      return stdout.length > 0;
+    } catch {
+      return false;
     }
   }
 

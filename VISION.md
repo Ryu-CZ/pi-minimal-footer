@@ -67,6 +67,14 @@ Context colors use Pi's effective compaction trigger (`contextWindow - reserveTo
 - Initial loading and working-directory changes establish an unhighlighted baseline. Zero counts hide the arrows entirely.
 - `minFooter.gitFetch` (default `false`) opts into asynchronous `git fetch --quiet` on footer startup and every five minutes with ±⅛ jitter (262.5–337.5 seconds), sampled after each completed attempt. Jitter spreads network load across sessions; local divergence polling remains independent. Disable interactive credential prompts; failures are silent and retry at the next interval. `gitFetchTimeoutSeconds` accepts integer seconds from 1 through 2,147,483 (Node's maximum timer delay), default/fallback 17. Successful fetches refresh divergence. Footer disposal clears the timer and aborts an in-flight fetch; only interactive sessions with an active footer fetch.
 
+### Dirty worktree marker
+
+`minFooter.showGitDirty` defaults to `false`. When enabled and the Git branch is visible, append `*` directly after the branch name if Git reports staged, unstaged, or untracked changes. Ignored files do not count. Show nothing when clean or when status is unavailable. Keep the existing arrows for committed divergence: `main* ↑1` means local file changes and one unpushed commit.
+
+[Git's own prompt](https://github.com/git/git/blob/master/contrib/completion/git-prompt.sh) uses `*` for unstaged changes and `+` for staged changes. [Starship](https://github.com/starship/starship/blob/master/src/configs/git_status.rs) uses `!`, `+`, and `?` for modified, staged, and untracked files respectively; [Oh My Zsh's default theme](https://github.com/ohmyzsh/ohmyzsh/blob/master/themes/robbyrussell.zsh-theme) uses `✗` for a dirty tree. `*` is the one-column ASCII marker here: it borrows a familiar Git cue, avoids the error connotation of `!` or `✗`, and collapses all three change types deliberately rather than copying Git's exact semantics.
+
+Check asynchronously alongside divergence on the same refresh schedule, without fetching or taking optional Git locks. The check has a one-second timeout. Dirty-only changes do not trigger the divergence pulse. Leave counts and staged/unstaged breakdowns out of the one-line footer.
+
 ## Usage and cost priority
 
 Show available subscription quota first; otherwise show estimated PAYG session cost as `~$0.123`; otherwise omit the field. Unpriced local models (including llama.cpp) and subscription models without quota must not show a misleading API estimate. `showUsage` and session-only usage control govern only the subscription bar and quota queries. `showCost` and session-only cost control independently govern the cost fallback. Both settings default to `true`; disabling quota display allows an eligible cost estimate, but never makes subscription-backed models eligible.

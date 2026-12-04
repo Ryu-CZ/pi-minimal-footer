@@ -213,7 +213,7 @@ export default function (pi: ExtensionAPI) {
             ? [...footerData.getExtensionStatuses().values()].map((s) => s.replace(/[\r\n\t]/g, " ")).filter((s) => s.trim())
             : [];
           const branch = config.showGitBranch ? footerData.getGitBranch() : null;
-          const branchText = branch ? ` ${branch}${git.sync}` : "";
+          const branchText = branch ? ` ${branch}${git.dirty ? "*" : ""}${git.sync}` : "";
           const gitText = git.highlighted ? theme.bold(branchText) : branchText;
           const separatorColor = borderColor ?? ((text: string) => theme.fg(THINKING_COLORS[pi.getThinkingLevel()], text));
           const statusSeparator = config.powerlineSeparator ? separatorColor("  ") : " ";
@@ -397,7 +397,7 @@ export default function (pi: ExtensionAPI) {
           `Display: ${(["showPath", "showStatuses", "showModel", "showProvider", "showThinking", "showContext",
             "contextAsPercentage", "powerlineSeparator", "maxUsageBarCells"] as const)
             .map((key) => `${key}=${config[key]}`).join(", ")}`,
-          `Git: ${(["showGitBranch", "gitFetch", "gitRefreshSeconds", "gitFetchTimeoutSeconds"] as const)
+          `Git: ${(["showGitBranch", "showGitDirty", "gitFetch", "gitRefreshSeconds", "gitFetchTimeoutSeconds"] as const)
             .map((key) => `${key}=${config[key]}`).join(", ")}`,
         ].join("\n"), "info");
         return;

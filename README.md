@@ -53,6 +53,7 @@ Edit `minFooter` in Pi's agent `settings.json` (normally `~/.pi/agent/settings.j
     "enabled": true,
     "compactEditor": false,
     "showGitBranch": true,
+    "showGitDirty": false,
     "showStatuses": true,
     "showPath": true,
     "showModel": true,
@@ -78,6 +79,7 @@ Edit `minFooter` in Pi's agent `settings.json` (normally `~/.pi/agent/settings.j
 - `showUsage` shows subscription usage; set it to `false` to hide the bar and stop quota queries. Default `true`.
 - `showCost` shows estimated session cost when no subscription bar is shown. Set it to `false` to hide cost. Default `true`.
 - Set `powerlineSeparator` to `false` for plain spaces instead of `` / `` if your font lacks those glyphs. The git icon `` and sync arrows also need compatible glyphs; hide Git data with `showGitBranch: false` if needed.
+- `showGitDirty`: append `*` to the branch when there are staged, unstaged, or untracked changes; default `false`.
 - `gitRefreshSeconds`: local refresh interval; `1`–`2147483` seconds; default `91`.
 - `gitFetch`: background fetch on startup, then roughly 5 minutes after each attempt completes; failures are silent; default `false`.
 - `gitFetchTimeoutSeconds`: fetch timeout; `1`–`2147483` seconds; default `17`. Invalid timer settings use their defaults.
