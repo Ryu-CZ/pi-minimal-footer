@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Temporary `rate limited · retry in Ns` status while a provider answers 429.
 
+### Fixed
+
+- Declare and test support for Pi 1.8.0 (peer range now `>=1.0.3 <1.9.0`).
+
 ## [0.17.0] - 2026-12-01
 
 ### Added
