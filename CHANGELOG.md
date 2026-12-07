@@ -7,10 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.19.1] - 2026-12-07
+
 ### Fixed
 
-- Keep the `showGitDirty` marker visible even when the working tree has a very large number of changes.
-- Clear expired rate-limit countdowns as soon as Pi resumes after a stall.
+- If `showGitDirty` is on, the `*` next to your Git branch no longer disappears when you have thousands of changed files.
+- The “retry in” countdown no longer shows time left if the wait already ended while Pi was frozen.
 
 ## [0.19.0] - 2026-12-07
 
@@ -441,7 +443,8 @@ First npm-ready release.
 
 [@mkaros2025]: https://github.com/mkaros2025
 
-[Unreleased]: https://github.com/Ryu-CZ/pi-minimal-footer/compare/v0.19.0...HEAD
+[Unreleased]: https://github.com/Ryu-CZ/pi-minimal-footer/compare/v0.19.1...HEAD
+[0.19.1]: https://github.com/Ryu-CZ/pi-minimal-footer/compare/v0.19.0...v0.19.1
 [0.19.0]: https://github.com/Ryu-CZ/pi-minimal-footer/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/Ryu-CZ/pi-minimal-footer/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/Ryu-CZ/pi-minimal-footer/compare/v0.16.2...v0.17.0
