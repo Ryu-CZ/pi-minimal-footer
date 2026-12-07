@@ -25,6 +25,22 @@ test('429 with retry-after seconds counts down and clears at zero', async (t) =>
   assert.equal(status(), undefined);
 });
 
+for (const [label, startOffset, retryAfter, elapsed] of [
+  ['seconds', 0, '3', 4000],
+  ['HTTP date', 500, new Date(NOW + 3000).toUTCString(), 2700],
+]) {
+  test(`first countdown tick clears a Retry-After ${label} deadline missed during a stall`, async (t) => {
+    const { respond, status } = await setup(t);
+    let now = NOW + startOffset;
+    t.mock.method(Date, 'now', () => now);
+    await respond(429, { 'retry-after': retryAfter });
+    assert.equal(status(), 'rate limited · retry in 3s');
+    now += elapsed;
+    t.mock.timers.tick(1000); // Run one callback, with wall time already past the deadline.
+    assert.equal(status(), undefined);
+  });
+}
+
 test('retry-after header name is matched in any letter case', async (t) => {
   const { respond, status } = await setup(t);
   await respond(429, { 'Retry-After': '7' });

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
 import util from 'node:util';
 import { syncBuiltinESMExports } from 'node:module';
 import { mkdtemp, readFile, writeFile, rm, chmod } from 'node:fs/promises';
@@ -300,6 +301,28 @@ test('opt-in Git marker tracks staged, unstaged, and untracked changes separatel
   git('add', 'staged');
   await refresh();
   await waitFor(marker);
+});
+
+test('Git dirty marker handles more than 1 MiB of porcelain output', async (t) => {
+  const cwd = await mkdtemp(join(tmpdir(), 'footer-large-dirty-'));
+  t.after(() => rm(cwd, { recursive: true, force: true }));
+  execFileSync('git', ['init', '-b', 'main', cwd], { stdio: 'pipe' });
+  for (let i = 0; i < 4400; i++) {
+    writeFileSync(join(cwd, `${'x'.repeat(240)}${i}`), '');
+  }
+  const porcelain = execFileSync('git', ['--no-optional-locks', '-C', cwd, 'status', '--porcelain=v1', '-z', '--untracked-files=normal', '--no-renames'], { maxBuffer: 2 * 1024 * 1024 });
+  assert.ok(porcelain.length > 1024 * 1024, `fixture produced ${porcelain.length} bytes`);
+
+  await writeFile(join(agentDir, 'settings.json'), JSON.stringify({ minFooter: { showGitDirty: true } }));
+  const runtime = await installExtension();
+  const { ctx, ui } = makeContext({ cwd });
+  t.after(() => emit(runtime, 'session_shutdown', ctx));
+  await start(runtime, ctx);
+  const marker = /main\*/;
+  const line = () => ui.component.render(160)[0];
+  const deadline = Date.now() + 2000;
+  while (!marker.test(line()) && Date.now() < deadline) await delay(10);
+  assert.match(line(), marker);
 });
 
 test('Git changes pulse the whole section for one second, restart on changes, and preserve colors', async (t) => {

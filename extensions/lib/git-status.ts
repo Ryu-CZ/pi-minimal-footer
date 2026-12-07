@@ -1,4 +1,4 @@
-import { execFile } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import { promisify } from "node:util";
 import type { FooterSettings } from "./footer-settings.js";
 
@@ -118,10 +118,16 @@ export class GitStatus {
 
   private async queryDirty(cwd: string): Promise<boolean> {
     try {
-      const { stdout } = await execFileAsync("git", ["--no-optional-locks", "-C", cwd, "status", "--porcelain=v1", "-z", "--untracked-files=normal", "--no-renames"], {
-        timeout: 1000,
+      const child = spawn("git", ["--no-optional-locks", "-C", cwd, "status", "--porcelain=v1", "-z", "--untracked-files=normal", "--no-renames"], {
+        stdio: ["ignore", "pipe", "ignore"],
+        signal: AbortSignal.timeout(1000),
       });
-      return stdout.length > 0;
+      return new Promise((resolve) => {
+        let dirty = false;
+        child.stdout.on("data", () => { dirty = true; });
+        child.once("error", () => resolve(false));
+        child.once("close", (code) => resolve(code === 0 && dirty));
+      });
     } catch {
       return false;
     }
