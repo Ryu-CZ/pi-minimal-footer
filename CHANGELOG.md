@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Keep the `showGitDirty` marker visible even when the working tree has a very large number of changes.
+- Clear expired rate-limit countdowns as soon as Pi resumes after a stall.
+
 ## [0.19.0] - 2026-12-07
 
 ### Added
