@@ -130,6 +130,27 @@ test('full snapshots retain all valid siblings under stable provider-local keys'
   for (const [provider, payload, keys] of cases) assert.deepEqual(Object.keys(parseUsageWindows(provider, 'gemini-pro', payload)), keys, provider);
 });
 
+test('OpenCode Go nested usage windows parse percent and absolute resets', () => {
+  const payload = { usage: {
+    rolling: { status: 'ok', percent: 0, resetsAt: '2026-12-14T23:56:15.000Z' },
+    weekly: { status: 'ok', percent: 12, resetsAt: '2026-12-21T00:00:00.000Z' },
+    monthly: { status: 'ok', percent: 65, resetsAt: '2026-12-17T01:42:55.000Z' },
+  } };
+  const windows = parseUsageWindows('opencode-go', '', payload);
+  assert.deepEqual(Object.keys(windows), ['rollingUsage', 'weeklyUsage', 'monthlyUsage']);
+  assert.deepEqual(windows.rollingUsage, { used: 0, seconds: 18000, resetAt: 1797292575000 });
+  assert.deepEqual(windows.monthlyUsage, { used: 65, seconds: 2592000, resetAt: 1797471775000 });
+  assert.throws(() => parseUsage('opencode-go', '', { usage: { rolling: { percent: null } } }));
+});
+
+test('OpenCode Go flat legacy usage windows remain supported', () => {
+  const windows = parseUsageWindows('opencode-go', '', { rollingUsage: { usagePercent: 35, resetInSec: 60 }, monthlyUsage: { usagePercent: 95 } });
+  assert.deepEqual(Object.keys(windows), ['rollingUsage', 'monthlyUsage']);
+  assert.equal(windows.rollingUsage.used, 35);
+  assert.equal(windows.monthlyUsage.used, 95);
+  assert.equal(windows.monthlyUsage.resetAt, null);
+});
+
 test('valid sibling windows survive malformed usage', () => {
   const cases = [
     ['anthropic', { five_hour: { utilization: null }, seven_day: { utilization: 90 } }, 'seven_day'],

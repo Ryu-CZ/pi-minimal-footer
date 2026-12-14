@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- OpenCode Go usage bars work again: current responses nest the windows under `usage` with `percent`/`resetsAt` instead of the flat `rollingUsage`/`weeklyUsage`/`monthlyUsage` objects with `usagePercent`/`resetInSec`, which made every poll fail as malformed.
+
 ## [0.19.1] - 2026-12-07
 
 ### Fixed
