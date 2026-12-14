@@ -19,6 +19,9 @@
   },
   "license": "MIT",
   "author": "Ryu-CZ <thandeus@gmail.com> (https://github.com/Ryu-CZ)",
+  "contributors": [
+    "Pablo (https://github.com/PeraSoluciones)"
+  ],
   "files": [
     "CHANGELOG.md",
     "extensions/",

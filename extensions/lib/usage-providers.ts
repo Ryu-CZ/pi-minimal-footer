@@ -232,8 +232,13 @@ function parseKimiUsage(data: Record<string, unknown>, snapshot: UsageSnapshot):
 
 function parseOpenCodeUsage(data: Record<string, unknown>, snapshot: UsageSnapshot): void {
   const { add } = snapshot;
-  for (const [name, seconds] of [["rollingUsage", 18000], ["weeklyUsage", 604800], ["monthlyUsage", 2592000]] as const) {
-    add(name, data[name], (w) => windowFrom(number(w.usagePercent), seconds, relativeReset(w.resetInSec)));
+  // Current responses nest windows under `usage` with `percent`/`resetsAt`; older ones were flat `*Usage` with `usagePercent`/`resetInSec`.
+  const nested = isObject(data.usage) ? data.usage : {};
+  for (const [key, name, seconds] of [["rollingUsage", "rolling", 18000], ["weeklyUsage", "weekly", 604800], ["monthlyUsage", "monthly", 2592000]] as const) {
+    const value = data[key] !== undefined ? data[key] : nested[name];
+    add(key, value, (w) => Object.hasOwn(w, "usagePercent")
+      ? windowFrom(number(w.usagePercent), seconds, relativeReset(w.resetInSec))
+      : windowFrom(number(w.percent), seconds, resetSeconds(w.resetsAt)));
   }
 }
 
