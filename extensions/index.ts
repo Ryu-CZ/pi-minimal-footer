@@ -144,6 +144,8 @@ export default function (pi: ExtensionAPI) {
   let costEnabledOverride: boolean | undefined;
   let compactEnabledOverride: boolean | undefined;
   let currentCtx: ExtensionContext | undefined;
+  // Which Radius credits paid for the latest successful response, and for which model.
+  let creditPool: { provider: string; model: string; label: "sub" | "payg" } | undefined;
   const state: FooterState = { cwd: process.cwd(), provider: "", model: "no-model", thinking: "", context: "?", contextColor: "dim" };
   const git = new GitStatus(state.cwd);
   let requestRender: (() => void) | null = null;
@@ -230,8 +232,12 @@ export default function (pi: ExtensionAPI) {
               if ((usageEnabledOverride ?? (config.showUsage !== false)) && usageLimits.hasUsage()) {
                 return usageLimits.line(available, theme, maxCells);
               }
-              return (costEnabledOverride ?? (config.showCost !== false)) && state.cost && state.cost.length <= available
-                ? theme.fg("dim", state.cost) : null;
+              if (!(costEnabledOverride ?? (config.showCost !== false)) || !state.cost) return null;
+              const billed = creditPool?.provider === state.provider && creditPool.model === state.model
+                ? `${state.cost} (${creditPool.label})` : state.cost;
+              // A narrow footer keeps the amount and drops the label.
+              const cost = billed.length <= available ? billed : state.cost;
+              return cost.length <= available ? theme.fg("dim", cost) : null;
             },
             statusSeparator,
             separatorColor,
@@ -317,6 +323,7 @@ export default function (pi: ExtensionAPI) {
     compactEnabledOverride = undefined;
     usageEnabledOverride = undefined;
     costEnabledOverride = undefined;
+    creditPool = undefined;
     currentCtx = ctx;
     config = readConfig();
     enabled = config.enabled !== false;
@@ -342,6 +349,13 @@ export default function (pi: ExtensionAPI) {
     if (ctx.model) usageLimits.headers(ctx.model.provider, event.headers);
     if (event.status === 429) rateLimitStatus.start(event.headers);
     else rateLimitStatus.clear();
+    if (event.status >= 200 && event.status < 300) {
+      const pool = ctx.model?.api === "pi-messages" ? event.headers["x-radius-credit-pool"] : undefined;
+      creditPool = ctx.model && (pool === "plan" || pool === "payg")
+        ? { provider: ctx.model.provider, model: ctx.model.id, label: pool === "plan" ? "sub" : "payg" }
+        : undefined;
+      requestRender?.();
+    }
   });
 
   pi.on("provider_stream_event", (event) => {

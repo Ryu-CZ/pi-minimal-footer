@@ -26,7 +26,7 @@ An opinionated, compact, one-line status bar for [Pi](https://github.com/earendi
 
 ## Install
 
-Requires Node.js >=22.19.0. Interactive terminal UI only. Compatibility CI covers Pi 1.0.3, 1.1.0, 1.3.0, 1.4.0, 1.5.0, 1.6.0, 1.6.1, 1.7.0, and 1.8.0, including compact-editor mode. Declared support is Pi >=1.0.3 <1.9.0; intervening versions are not individually verified.
+Requires Node.js >=22.19.0. Interactive terminal UI only. Compatibility CI covers Pi 1.0.3, 1.1.0, 1.3.0, 1.4.0, 1.5.0, 1.6.0, 1.6.1, 1.7.0, 1.8.0, 1.9.0, 1.9.1, 1.10.0, and 1.11.0, including compact-editor mode. Declared support is Pi >=1.0.3 <1.12.0; intervening versions are not individually verified.
 
 ```bash
 pi install npm:pi-minimal-footer
@@ -116,6 +116,7 @@ The context label turns yellow at 85% and red at 92% of Pi's configured compacti
 - **Subscription:** shows your allowance when available and `showUsage` is enabled; this takes priority.
 - **Pay per token:** shows estimated session cost when `showCost` is enabled, e.g. `~$0.123` (USD)—not your account balance or final bill.
 - **Neither available:** hides the field, as with a local llama.cpp server without pricing.
+- **Radius:** shows the estimated cost, with `(sub)` for membership credits or `(payg)` for pay-as-you-go once a response reports which was used. There is no allowance bar.
 
 #### Subscription usage
 

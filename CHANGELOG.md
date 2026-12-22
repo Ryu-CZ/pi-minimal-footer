@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Radius: `(sub)` or `(payg)` next to the session cost shows which credits paid for the latest response.
+
+### Fixed
+
+- Show the session cost when signed in to Radius; it was hidden as if it were a flat subscription.
+- Declare and test support for Pi 1.9.0 through 1.11.0 (peer range now `>=1.0.3 <1.12.0`).
+
 ## [0.19.1] - 2026-12-07
 
 ### Fixed
