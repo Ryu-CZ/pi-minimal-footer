@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Show the session cost when signed in to Radius; it was hidden as if it were a flat subscription.
 - Declare and test support for Pi 1.9.0 through 1.12.0 (peer range now `>=1.0.3 <1.13.0`).
-- OpenCode Go usage bars work again: current responses nest the windows under `usage` with `percent`/`resetsAt` instead of the flat `rollingUsage`/`weeklyUsage`/`monthlyUsage` objects with `usagePercent`/`resetInSec`, which made every poll fail as malformed. Thanks to Pablo ([PeraSoluciones](https://github.com/PeraSoluciones)) for the fix.
+- OpenCode Go usage bars now read the nested `usage` response format, which previously showed as malformed. The old flat format still works. Thanks to [@PeraSoluciones].
 
 ## [0.19.1] - 2026-12-07
 
@@ -452,6 +452,7 @@ First npm-ready release.
 - Project scaffold — `extensions/index.ts` with basic footer structure, `package.json` with pi extension manifest, `README.md`, `LICENSE` (MIT)
 
 [@mkaros2025]: https://github.com/mkaros2025
+[@PeraSoluciones]: https://github.com/PeraSoluciones
 
 [Unreleased]: https://github.com/Ryu-CZ/pi-minimal-footer/compare/v0.19.1...HEAD
 [0.19.1]: https://github.com/Ryu-CZ/pi-minimal-footer/compare/v0.19.0...v0.19.1
