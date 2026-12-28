@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Declare and test support for Pi 1.9.0 through 1.12.0 (peer range now `>=1.0.3 <1.13.0`).
+
 ## [0.19.1] - 2026-12-07
 
 ### Fixed
