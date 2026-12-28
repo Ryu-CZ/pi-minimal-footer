@@ -7,7 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.20.0] - 2026-12-28
+## [0.20.1] - 2026-12-28
+
+### Added
+
+- Support Pi 1.12.0 (peer range now `>=1.0.3 <1.13.0`).
+
+### Fixed
+
+- OpenCode Go usage bars now read the nested `usage` response format, which previously showed as malformed. The old flat format still works. Thanks to [@PeraSoluciones].
+
+## [0.20.0] - 2026-12-22
 
 ### Added
 
@@ -16,8 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Show the session cost when signed in to Radius; it was hidden as if it were a flat subscription.
-- Declare and test support for Pi 1.9.0 through 1.12.0 (peer range now `>=1.0.3 <1.13.0`).
-- OpenCode Go usage bars now read the nested `usage` response format, which previously showed as malformed. The old flat format still works. Thanks to [@PeraSoluciones].
+- Declare and test support for Pi 1.9.0 through 1.11.0 (peer range now `>=1.0.3 <1.12.0`).
 
 ## [0.19.1] - 2026-12-07
 
@@ -456,8 +465,9 @@ First npm-ready release.
 [@mkaros2025]: https://github.com/mkaros2025
 [@PeraSoluciones]: https://github.com/PeraSoluciones
 
-[Unreleased]: https://github.com/Ryu-CZ/pi-minimal-footer/compare/v0.20.0...HEAD
-[0.20.0]: https://github.com/Ryu-CZ/pi-minimal-footer/compare/v0.19.1...v0.20.0
+[Unreleased]: https://github.com/Ryu-CZ/pi-minimal-footer/compare/v0.20.1...HEAD
+[0.20.1]: https://github.com/Ryu-CZ/pi-minimal-footer/releases/tag/v0.20.1
+[0.20.0]: https://www.npmjs.com/package/pi-minimal-footer/v/0.20.0
 [0.19.1]: https://github.com/Ryu-CZ/pi-minimal-footer/compare/v0.19.0...v0.19.1
 [0.19.0]: https://github.com/Ryu-CZ/pi-minimal-footer/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/Ryu-CZ/pi-minimal-footer/compare/v0.17.0...v0.18.0
