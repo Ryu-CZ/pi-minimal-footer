@@ -166,3 +166,42 @@ for (const showCost of [false, true]) {
     }
   });
 }
+
+test('Radius sign-in keeps the estimate and labels the credits paying for the selected model', async (t) => {
+  const runtime = await installExtension();
+  const { ctx, ui } = makeContext();
+  const radius = { id: 'radius-model', provider: 'radius', api: 'pi-messages', cost: rates };
+  ctx.model = radius;
+  ctx.sessionManager = { getEntries: () => entries };
+  ctx.modelRegistry = { isUsingOAuth: () => true, getProvider: () => ({ auth: { oauth: {} } }) };
+  await start(runtime, ctx);
+  t.after(() => emit(runtime, 'session_shutdown', ctx));
+  const line = (width = 120) => stripAnsi(ui.component.render(width)[0]);
+  const respond = (pool, status = 200) => emit(runtime, 'after_provider_response', ctx,
+    { status, headers: pool ? { 'x-radius-credit-pool': pool } : {} });
+
+  assert.match(line(), /~\$0\.132/);
+  assert.doesNotMatch(line(), /\((sub|payg)\)/);
+  await respond('plan');
+  assert.match(line(), /~\$0\.132 \(sub\)/);
+  await respond('payg');
+  assert.match(line(), /~\$0\.132 \(payg\)/);
+  await respond(undefined, 500);
+  assert.match(line(), /\(payg\)/, 'failed responses keep the last pool');
+  for (let width = 1; width <= 160; width++) {
+    assert.ok(visibleWidth(line(width)) <= width);
+    if (line(width).includes('$')) assert.ok(line(width).includes('~$0.132'), 'never truncate cost');
+  }
+
+  ctx.model = { ...radius, id: 'other-model' };
+  await emit(runtime, 'model_select', ctx);
+  assert.doesNotMatch(line(), /\((sub|payg)\)/);
+  ctx.model = radius;
+  await emit(runtime, 'model_select', ctx);
+  await respond(undefined);
+  assert.doesNotMatch(line(), /\((sub|payg)\)/, 'a successful response without a pool clears the label');
+
+  await respond('plan');
+  await start(runtime, ctx, 'new');
+  assert.doesNotMatch(line(), /\((sub|payg)\)/, 'a new session starts unlabelled');
+});

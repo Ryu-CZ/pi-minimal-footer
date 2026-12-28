@@ -116,6 +116,7 @@ The context label turns yellow at 85% and red at 92% of Pi's configured compacti
 - **Subscription:** shows your allowance when available and `showUsage` is enabled; this takes priority.
 - **Pay per token:** shows estimated session cost when `showCost` is enabled, e.g. `~$0.123` (USD)—not your account balance or final bill.
 - **Neither available:** hides the field, as with a local llama.cpp server without pricing.
+- **Radius:** shows the estimated cost, with `(sub)` for membership credits or `(payg)` for pay-as-you-go once a response reports which was used. There is no allowance bar.
 
 #### Subscription usage
 

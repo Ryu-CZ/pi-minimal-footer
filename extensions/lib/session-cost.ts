@@ -16,8 +16,11 @@ export function sessionCost(ctx: ExtensionContext): string | null {
   if (!model) return null;
   if (SUBSCRIPTION_ONLY_PROVIDERS.has(model.provider)) return null;
   const registry = ctx.modelRegistry;
-  if (registry?.isUsingOAuth?.(model) &&
-      registry.getProvider?.(model.provider)?.auth.oauth?.isSubscription !== false) return null;
+  if (registry?.isUsingOAuth?.(model)) {
+    // Unflagged sign-ins count as subscriptions, except Radius gateways ("pi-messages"), which also bill per use.
+    const subscription = registry.getProvider?.(model.provider)?.auth.oauth?.isSubscription;
+    if (subscription === true || (subscription !== false && model.api !== "pi-messages")) return null;
+  }
   const rates = model.cost;
   if (!rates || ![rates, ...(rates.tiers ?? [])].some((rate) =>
     [rate.input, rate.output, rate.cacheRead, rate.cacheWrite].some((price) => Number.isFinite(price) && price > 0))) return null;
